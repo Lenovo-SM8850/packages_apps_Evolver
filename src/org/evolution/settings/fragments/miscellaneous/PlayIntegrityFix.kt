@@ -20,6 +20,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import com.android.internal.logging.nano.MetricsProto
 import com.android.internal.util.evolution.PixelDeviceRepository
 import com.android.settings.R
@@ -336,33 +338,39 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
     }
 
     private fun fetchDevicesForChannel(channel: String) {
+        val appContext = requireContext().applicationContext
+        val viewLifecycle = viewLifecycleOwner.lifecycle
         ui.fetching = true
 
-        scope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val ctx = requireContext()
                 val profiles = withContext(Dispatchers.IO) {
-                    PixelDeviceRepository.getProfilesForChannel(ctx, channel, true)
+                    PixelDeviceRepository.getProfilesForChannel(appContext, channel, true)
+                }
+
+                if (!isAdded || !viewLifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED)) {
+                    return@launch
                 }
 
                 if (profiles.isEmpty()) {
-                    toast(getString(R.string.pif_failed, getString(R.string.pif_no_devices_found)))
+                    Toast.makeText(appContext, appContext.getString(R.string.pif_failed,
+                        appContext.getString(R.string.pif_no_devices_found)), Toast.LENGTH_SHORT).show()
                     return@launch
                 }
 
                 // The framework's order (chain kind, own device, freshness), so the
                 // list matches what the auto-refresh would pick.
-                val sortedProfiles = PixelDeviceRepository.sortProfiles(ctx, profiles)
+                val sortedProfiles = PixelDeviceRepository.sortProfiles(appContext, profiles)
                 val recommended =
-                    PixelDeviceRepository.getDefaultPifCodename(ctx, sortedProfiles)
+                    PixelDeviceRepository.getDefaultPifCodename(appContext, sortedProfiles)
                 val suggested = suggestedDevices(sortedProfiles, currentInitialSdk())
                 val modelNames = sortedProfiles.map {
                     val name = if (it.codename == recommended) {
-                        "${it.model} — ${getString(R.string.pif_recommended_suffix)}"
+                        "${it.model} — ${appContext.getString(R.string.pif_recommended_suffix)}"
                     } else {
                         it.model
                     }
-                    if (it.device in suggested) getString(R.string.pif_device_suggested, name)
+                    if (it.device in suggested) appContext.getString(R.string.pif_device_suggested, name)
                     else name
                 }
                 // The release the channel is on goes above the list; a row only names its
@@ -398,7 +406,10 @@ class PlayIntegrityFix : SettingsPreferenceFragment() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                if (isAdded) toast(getString(R.string.pif_failed, e.message ?: ""))
+                if (isAdded && viewLifecycle.currentState.isAtLeast(Lifecycle.State.INITIALIZED)) {
+                    Toast.makeText(appContext, appContext.getString(R.string.pif_failed,
+                        e.message ?: ""), Toast.LENGTH_SHORT).show()
+                }
             } finally {
                 ui.fetching = false
             }
