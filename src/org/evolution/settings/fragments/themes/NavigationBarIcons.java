@@ -183,7 +183,7 @@ public class NavigationBarIcons extends SettingsPreferenceFragment {
                         getDrawable(context, navPkg, "ic_sysbar_back"),
                         getDrawable(context, navPkg, "ic_sysbar_home"),
                         getDrawable(context, navPkg, "ic_sysbar_recent"),
-                        mLauncherPackage.equals(navPkg) ? "Default" : getLabel(context, navPkg));
+                        mLauncherPackage.equals(navPkg) ? context.getString(R.string.default_value) : getLabel(context, navPkg));
             } catch (RuntimeException e) {
                 return null;
             }
@@ -210,7 +210,8 @@ public class NavigationBarIcons extends SettingsPreferenceFragment {
                 holder.image1.setBackground(null);
                 holder.image2.setBackground(null);
                 holder.image3.setBackground(null);
-                holder.name.setText(mLauncherPackage.equals(navPkg) ? "Default" : "");
+                holder.name.setText(mLauncherPackage.equals(navPkg)
+                        ? holder.name.getContext().getString(R.string.default_value) : "");
             }
 
             holder.itemView.setActivated(navPkg.equals(mSelectedPkg));
