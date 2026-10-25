@@ -168,6 +168,7 @@ fun ClockPickerScreen(
 ) {
     var selectedClock by rememberSaveable { mutableStateOf(initialClock) }
     val clocks = remember { ClockUtils.CLOCKS }
+    val clockNames = androidx.compose.ui.res.stringArrayResource(R.array.lockscreen_clock_style_names)
     val context = LocalContext.current
     val hostView = LocalView.current
 
@@ -216,7 +217,7 @@ fun ClockPickerScreen(
             ) { index ->
                 val clock = clocks[index]
                 ClockItem(
-                    name = clock.name,
+                    name = clockNames[clock.id],
                     layoutRes = clock.layout,
                     isSelected = clock.id == selectedClock,
                     wallpaper = wallpaperBitmap,

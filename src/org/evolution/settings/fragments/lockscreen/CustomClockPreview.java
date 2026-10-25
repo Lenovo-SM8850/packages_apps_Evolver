@@ -326,7 +326,7 @@ public class CustomClockPreview extends SettingsPreferenceFragment implements Pr
 
     private void updateClockName(int position) {
         if (clockNameTextView != null && position >= 0 && position < CLOCKS.size()) {
-            clockNameTextView.setText(CLOCKS.get(position).getName());
+            clockNameTextView.setText(ClockUtils.clockNameForId(requireContext(), CLOCKS.get(position).getId()));
         }
     }
 
