@@ -300,7 +300,7 @@
 
     <!-- Lock screen/Now Playing -->
     <string name="nowplaying_title">Now Playing</string>
-    <string name="nowplaying_summary">Listen for music near the phone and show the song on the lock screen and always-on display. Off by default.</string>
+    <string name="nowplaying_summary">Listen for music near the phone and show the song on the lock screen and always-on display.</string>
     <string name="nowplaying_on_demand_title">On-demand shortcut</string>
     <string name="nowplaying_on_demand_summary">Show a search icon on the lock screen. A long press starts a search.</string>
     <string name="nowplaying_lyrics_mode_title">Lyrics mode</string>
