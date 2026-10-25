@@ -164,7 +164,7 @@ public class IconShapes extends SettingsPreferenceFragment {
             });
             if (!cached) {
                 holder.image.setBackground(null);
-                holder.name.setText("android".equals(pkg) ? "Default" : "");
+                holder.name.setText("android".equals(pkg) ? context.getString(R.string.default_value) : "");
             }
 
             boolean isDefault = "android".equals(mAppliedPkg) && "android".equals(pkg);
@@ -213,7 +213,7 @@ public class IconShapes extends SettingsPreferenceFragment {
             if (context == null) return null;
             try {
                 return new Preview(mThemeUtils.createShapeDrawable(pkg),
-                        "android".equals(pkg) ? "Default" : getLabel(context, pkg));
+                        "android".equals(pkg) ? context.getString(R.string.default_value) : getLabel(context, pkg));
             } catch (RuntimeException e) {
                 Log.e(TAG, "Preview load failed for pkg: " + pkg, e);
                 return null;
