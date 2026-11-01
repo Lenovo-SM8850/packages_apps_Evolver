@@ -1757,6 +1757,8 @@
     <string name="launch_app_not_installed">App not installed</string>
     <string name="launch_app_shortcuts_a11y">Shortcuts of <xliff:g id="app" example="Chrome">%1$s</xliff:g></string>
 
+    <string name="hardware_keys_action_floating_window">Floating window</string>
+
     <!-- Gestures -->
     <string name="three_fingers_swipe_title">Three-finger swipe</string>
     <string name="shake_gestures_enabled_title">Shake gestures</string>
