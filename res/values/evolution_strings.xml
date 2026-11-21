@@ -1869,4 +1869,26 @@
     <string name="app_handle_mode_show">Show</string>
     <string name="app_handle_mode_transparent">Transparent</string>
     <string name="app_handle_mode_off">Off</string>
+
+    <!-- Cloned apps manager -->
+    <string name="clone_manager_title">App cloning</string>
+    <string name="clone_manager_delete_all">Delete all clones</string>
+    <string name="clone_manager_delete_all_title">Delete all clones?</string>
+    <string name="clone_manager_shared_with_original">Contacts, photos and files are shared with the original app</string>
+    <string name="clone_manager_separate_per_clone">Accounts, app data and permissions are separate</string>
+    <string name="clone_manager_removed_with_original">Uninstalling the original app also deletes its clone</string>
+    <string name="clone_manager_no_apps">No apps to clone</string>
+    <string name="clone_manager_no_match">No apps match your search</string>
+    <string name="clone_manager_available_header">Available to clone</string>
+    <string name="clone_manager_deleting">Deleting…</string>
+    <string name="clone_manager_delete_title">Delete <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone?</string>
+    <string name="clone_manager_delete_message">The clone’s app data and accounts will be deleted</string>
+    <string name="clone_manager_delete_all_message">App data and accounts of all clones will be deleted</string>
+    <string name="clone_manager_error_restricted">Cloning isn’t allowed</string>
+    <string name="clone_manager_error_limit">Can’t add more profiles</string>
+    <string name="clone_manager_error_storage">Not enough storage</string>
+    <string name="clone_manager_error_create">Couldn’t create <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
+    <string name="clone_manager_error_delete">Couldn’t delete <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
+    <string name="clone_manager_error_open">Couldn’t open <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
+    <string name="clone_manager_clone_package" translatable="false"><xliff:g id="package" example="com.example.app">%1$s</xliff:g> (<xliff:g id="number" example="1">%2$d</xliff:g>)</string>
 </resources>
