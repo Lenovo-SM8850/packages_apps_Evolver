@@ -16,6 +16,7 @@ import android.os.UserHandle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
@@ -237,6 +239,15 @@ private fun CloneManagerScreen(context: Context) {
                                 ),
                                 onCreate = { CloneManagerBackend.create(context, app) },
                                 onOpen = { CloneManagerBackend.open(context, app) },
+                                onAddToHome = {
+                                    if (!CloneManagerBackend.requestHomeShortcut(context, app)) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.clone_manager_error_shortcut, app.label),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
                                 onAppInfo = {
                                     if (app.cloned) CloneManagerBackend.openAppInfo(context, app)
                                     else CloneManagerBackend.openOriginalAppInfo(context, app)
@@ -366,6 +377,7 @@ private fun CloneAppRow(
     shapes: ListItemShapes,
     onCreate: () -> Unit,
     onOpen: () -> Unit,
+    onAddToHome: () -> Unit,
     onAppInfo: () -> Unit,
     onDelete: () -> Unit,
     cloneNumber: Int = 1,
@@ -490,6 +502,12 @@ private fun CloneAppRow(
                             Spacer(modifier = Modifier.height(SettingsSpace.extraSmall4))
                             ExpressiveActionRow(
                                 actions = listOf(
+                                    ExpressiveAction(
+                                        text = stringResource(R.string.clone_manager_add_to_home),
+                                        icon = Icons.Rounded.AddToHomeScreen,
+                                        enabled = idle && app.cloneLaunchable,
+                                        onClick = onAddToHome,
+                                    ),
                                     ExpressiveAction(
                                         text = stringResource(R.string.delete),
                                         icon = Icons.Rounded.Delete,
