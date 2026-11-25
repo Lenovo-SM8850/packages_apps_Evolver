@@ -1890,5 +1890,7 @@
     <string name="clone_manager_error_create">Couldn’t create <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
     <string name="clone_manager_error_delete">Couldn’t delete <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
     <string name="clone_manager_error_open">Couldn’t open <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> clone</string>
+    <string name="clone_manager_add_to_home">Add to Home screen</string>
+    <string name="clone_manager_error_shortcut">Couldn’t add <xliff:g id="app_name" example="Messenger">%1$s</xliff:g> to the Home screen</string>
     <string name="clone_manager_clone_package" translatable="false"><xliff:g id="package" example="com.example.app">%1$s</xliff:g> (<xliff:g id="number" example="1">%2$d</xliff:g>)</string>
 </resources>
