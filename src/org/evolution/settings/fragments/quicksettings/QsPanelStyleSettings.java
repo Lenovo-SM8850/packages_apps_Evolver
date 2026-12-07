@@ -262,6 +262,9 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         if (preference == mQsPanelStyle) {
             final int value = Integer.parseInt((String) newValue);
+            if (!newValue.equals(mQsPanelStyle.getValue())) {
+                resetTileRows();
+            }
             updatePanelStylePrefs(value);
             updatePanelStylePreview(value);
             if (value == PANEL_STYLE_COLOROS) {
@@ -273,6 +276,18 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
             return true;
         }
         return false;
+    }
+
+    /**
+     * A new style fills the height of its panel again, so rows cut down for one style do not carry
+     * over to the next. No value is the top of the rows sliders ({@link QsTileRowsPreference}).
+     */
+    private void resetTileRows() {
+        final ContentResolver resolver = getContext().getContentResolver();
+        Settings.System.putStringForUser(resolver, Settings.System.QS_TILES_ROWS, null,
+                UserHandle.USER_CURRENT);
+        Settings.System.putStringForUser(resolver, Settings.System.QS_TILES_ROWS_LANDSCAPE, null,
+                UserHandle.USER_CURRENT);
     }
 
     /**
