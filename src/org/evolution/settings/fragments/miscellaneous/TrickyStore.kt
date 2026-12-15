@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.android.settings.core.SubSettingLauncher
 import android.provider.Settings
+import android.security.trickystore.KeyBoxFetcher
 import android.security.trickystore.KeyBoxManager
 import android.security.trickystore.TrickyStoreService
 import android.util.Base64
@@ -157,8 +158,6 @@ class TrickyStore : SettingsPreferenceFragment() {
 
         private const val REVOCATION_URL     =
             "https://android.googleapis.com/attestation/status?encrypted=0"
-        private const val OFFICIAL_KEYBOX_URL =
-            "https://gitea.com/Evolution-X/keybox/raw/branch/main/keybox.xml"
 
         /** Warn user when the leaf cert expires within this window. */
         private val EXPIRY_WARN_MS = TimeUnit.DAYS.toMillis(7)
@@ -1151,28 +1150,28 @@ class TrickyStore : SettingsPreferenceFragment() {
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    val conn = URL(OFFICIAL_KEYBOX_URL).openConnection() as HttpURLConnection
-                    try {
-                        conn.connectTimeout = 10_000
-                        conn.readTimeout = 10_000
-                        check(conn.responseCode == HttpURLConnection.HTTP_OK) {
-                            "HTTP ${conn.responseCode}"
-                        }
-                        conn.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
-                    } finally {
-                        conn.disconnect()
-                    }
-                }
+                runCatching { KeyBoxFetcher.fetch() }
             }
 
             if (!silent) updateFetchButtonState(keyboxExists = true)
             if (!isAdded) return@launch
 
             result.fold(
-                onSuccess = { xml ->
+                onSuccess = { fetched ->
                     if (!isTrickyStoreEnabled) return@fold
                     try {
+                        val xml = fetched.xml
+                        if (xml == null) {
+                            if (!silent) {
+                                toast(getString(R.string.ts_fetch_keybox_failed,
+                                    fetched.error ?: ""))
+                            } else {
+                                toast(getString(R.string.ts_fetch_keybox_no_valid_found))
+                            }
+                            markNoValidKeyboxFound()
+                            return@fold
+                        }
+
                         // Deduplicate: don't install same content we already have
                         val existing = Settings.Secure.getString(
                             requireContext().contentResolver, KEYBOX_KEY)
@@ -1184,60 +1183,6 @@ class TrickyStore : SettingsPreferenceFragment() {
                                 currentRevocationStatus == RevocationStatus.SUSPENDED) {
                                 markNoValidKeyboxFound()
                             }
-                            return@fold
-                        }
-
-                        val problem = withContext(Dispatchers.IO) { KeyBoxManager.validate(xml) }
-                        if (problem != null) {
-                            if (!silent) toast(getString(R.string.ts_fetch_keybox_failed, problem))
-                            markNoValidKeyboxFound()
-                            return@fold
-                        }
-
-                        val fetchedChains = extractChains(xml)
-                        val fetchedCerts = fetchedChains.flatten()
-
-                        // Earliest-expiring leaf, same as the status check
-                        val leafExpiry = fetchedChains.minOfOrNull { it.first().notAfter.time }
-                        val now = System.currentTimeMillis()
-                        if (leafExpiry != null && leafExpiry < now) {
-                            if (!silent) toast(getString(
-                                R.string.ts_fetch_keybox_failed, getString(R.string.ts_keybox_cert_expired)))
-                            markNoValidKeyboxFound()
-                            return@fold
-                        }
-
-                        // Do not swap a keybox for one whose chain or root is bad. With
-                        // nothing installed, anything beats no keybox, so only gate a swap.
-                        if (!existing.isNullOrEmpty()) {
-                            val chainError = withContext(Dispatchers.IO) {
-                                fetchedChains.firstNotNullOfOrNull { validateChain(it) }
-                            }
-                            if (chainError != null) {
-                                if (!silent) toast(getString(
-                                    R.string.ts_fetch_keybox_failed, chainError))
-                                markNoValidKeyboxFound()
-                                return@fold
-                            }
-                        }
-
-                        val fetchedSerials = serialKeys(fetchedCerts)
-
-                        // Check revocation
-                        val revocationJson = withContext(Dispatchers.IO) { fetchRevocationJson() }
-                        val entries = revocationJson?.optJSONObject("entries")
-                        var fetchedInvalid = false
-                        if (entries != null) {
-                            fetchedInvalid = fetchedSerials.any { serial ->
-                                val e = entries.optJSONObject(serial)
-                                val s = e?.optString("status", "")?.uppercase()
-                                s == "REVOKED" || s == "SUSPENDED"
-                            }
-                        }
-
-                        if (fetchedInvalid) {
-                            toast(getString(R.string.ts_fetch_keybox_no_valid_found))
-                            markNoValidKeyboxFound()
                             return@fold
                         }
 
